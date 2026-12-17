@@ -1,0 +1,20 @@
+{
+  "name": "SupportIQ — Index knowledge base",
+  "nodes": [
+    {"id":"42b590ef-f5cc-420d-8d0c-ba0f20e97c37","name":"Run indexing","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[0,112],"parameters":{}},
+    {"id":"a26ceff6-25f0-46e1-90d3-5df99557e4b4","name":"List KB files","type":"n8n-nodes-base.code","typeVersion":2,"position":[224,112],"parameters":{"mode":"runOnceForAllItems","language":"javaScript","jsCode":"const base = 'https://raw.githubusercontent.com/protrading104/supportiq-rag-support-agent/main/knowledge-base/';\nconst files = ['01-about-and-plans.md', '02-shipping-policy.md', '03-returns-and-warranty.md', '04-faq.md'];\nreturn files.map((f) => ({ json: { url: base + f, source: f } }));"}},
+    {"id":"56066c3b-2aaa-44d9-8f04-9577429812e9","name":"Fetch KB file","type":"n8n-nodes-base.httpRequest","typeVersion":4.5,"position":[448,112],"parameters":{"url":"={{ $json.url }}","options":{"response":{"response":{"responseFormat":"text","outputPropertyName":"data"}}}}},
+    {"id":"c211eed7-81d8-4766-b2f9-c1dfb8e0693d","name":"SupportIQ vector store","type":"@n8n/n8n-nodes-langchain.vectorStoreInMemory","typeVersion":1.4,"position":[672,112],"parameters":{"mode":"insert","memoryKey":{"__rl":true,"mode":"id","value":"supportiq_kb"},"clearStore":true}},
+    {"id":"c8c3e5a1-7a42-49f7-8a55-70d5968b4ecd","name":"Gemini Embeddings","type":"@n8n/n8n-nodes-langchain.embeddingsGoogleGemini","typeVersion":1,"position":[688,336],"parameters":{"modelName":"models/gemini-embedding-001"}},
+    {"id":"753792cf-75a5-4e33-93a3-42aa0e30614b","name":"KB document loader","type":"@n8n/n8n-nodes-langchain.documentDefaultDataLoader","typeVersion":1.1,"position":[816,336],"parameters":{"dataType":"json","jsonMode":"expressionData","jsonData":"={{ $json.data }}","textSplittingMode":"simple","options":{"metadata":{"metadataValues":[{"name":"source","value":"={{ $('List KB files').item.json.source }}"}]}}}}
+  ],
+  "connections": {
+    "Run indexing": {"main": [[{"node": "List KB files", "type": "main", "index": 0}]]},
+    "List KB files": {"main": [[{"node": "Fetch KB file", "type": "main", "index": 0}]]},
+    "Fetch KB file": {"main": [[{"node": "SupportIQ vector store", "type": "main", "index": 0}]]},
+    "Gemini Embeddings": {"ai_embedding": [[{"node": "SupportIQ vector store", "type": "ai_embedding", "index": 0}]]},
+    "KB document loader": {"ai_document": [[{"node": "SupportIQ vector store", "type": "ai_document", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"},
+  "pinData": {}
+}
