@@ -4,6 +4,18 @@ AI support agent built with **n8n + RAG (vector search)**. Customers write in a 
 
 > 💼 **Available for hire** — [my Fiverr profile](https://www.fiverr.com/protrading104)
 
+## 🎬 Live demo
+
+Customer asks in the website chat → the agent retrieves the matching policy passages and answers with the exact numbers:
+
+https://github.com/user-attachments/assets/8591abd4-6ebd-4417-81bd-43c73efa2475
+
+| The agent | Grounded answers + memory |
+|---|---|
+| ![n8n agent canvas](media/agent-canvas.png) | ![website chat demo](media/chat-demo.png) |
+
+*Right: "Do you ship to the UK?" → 9.90 EUR per the shipping policy; the follow-up "And to Germany?" is answered from conversation memory.*
+
 ## How it works
 
 ```
